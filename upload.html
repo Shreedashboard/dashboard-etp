@@ -151,19 +151,19 @@ const API='https://api.github.com/repos/shreedashboard/dashboard-etp/contents/da
 let token='';try{localStorage.removeItem('etpToken')}catch(e){}
 async function publish(){const t=token,say=m=>$('msg').textContent=m;if(!picked)return;
  if(!t)return;
- $('pub').disabled=true;say('Updating shared dashboard…');
+ $('pub').disabled=true;say('');
  try{const h={Authorization:'Bearer '+t,Accept:'application/vnd.github+json'};
   const old=await fetch(API,{headers:h,cache:'no-store'});if(!old.ok&&old.status!=404)throw old.status;
   let bin='';new Uint8Array(picked).forEach(c=>bin+=String.fromCharCode(c));
   const r=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify({message:'Update dashboard data',content:btoa(bin),sha:old.ok?(await old.json()).sha:undefined})});if(!r.ok)throw r.status;
-  say('Done. The shared link updates in a few minutes.')}
+  say('')}
  catch(e){if(e==401||e==403||e==404){token='';$('pubbox').style.display=''}say(e==401?'Token is wrong or expired':e==403||e==404?'Token has no write access to dashboard-etp':'Publish failed, please try again ('+(e.message||e)+')')}
  $('pub').disabled=false}
 $('uplabel').onclick=e=>{if(token)return;e.preventDefault();$('pubbox').style.display='';$('token').focus()};
-$('pub').onclick=async()=>{const t=$('token').value.trim(),say=m=>$('msg').textContent=m;if(!t)return say('Enter your token');say('Checking token…');
+$('pub').onclick=async()=>{const t=$('token').value.trim(),say=m=>$('msg').textContent=m;if(!t)return say('Enter your token');say('');
  try{const r=await fetch(API.split('/contents')[0],{headers:{Authorization:'Bearer '+t},cache:'no-store'});
   if(!r.ok||!(await r.json()).permissions?.push)return say('Token not accepted');
-  token=t;$('token').value='';$('pubbox').style.display='none';say('Token accepted. Choose your Excel file (if no window opens, click the hidden button again).');$('file').click()}
+  token=t;$('token').value='';$('pubbox').style.display='none';say('');$('file').click()}
  catch(e){say('Could not check the token, please try again')}};
 $('token').onkeydown=e=>{if(e.key=='Enter')$('pub').onclick()};
 $('file').onchange=async e=>{const q=e.target.files[0];if(!q)return;try{const buf=await q.arrayBuffer();load(buf);picked=buf;await publish()}catch(err){$('msg').textContent='Could not read file: '+err.message}e.target.value=''};
